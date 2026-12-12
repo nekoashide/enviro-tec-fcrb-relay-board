@@ -1,0 +1,80 @@
+A. Unchanged from rev A (tabs, strip, jumpers, transformer)
+  PASS  neutral: P1, P14 and the 0 V end of the primary
+  PASS  115 V pair P2/P7 on its tap
+  PASS  208 V pair P3/P8 on its tap
+  PASS  230 V pair P4/P9 on its tap
+  PASS  277 V pair P5/P10 on its tap
+  PASS  taps, neutral and motor power are separate nets
+  PASS  S1: secondary end, strip S1, JP2
+  PASS  common: JP2, strip C and C, P19, P21
+  PASS  R: strip R, P20, JP3
+  PASS  G: strip G, P18, JP3
+  PASS  S2 has no copper
+  PASS  Y1 has no copper
+  PASS  Y2 has no copper
+  PASS  strip H in parallel with tab P17
+  PASS  strip M in parallel with tab P16
+  PASS  strip L in parallel with tab P15
+  PASS  channel H: bridge + to R1
+  PASS  channel H: R1, C1 +, coil, LED anode
+  PASS  channel H: bridge -, C1 -, coil, LED resistor
+  PASS  channel H: bridge AC on common
+  PASS  channel H: bridge AC on the H input
+  PASS  channel M: bridge + to R2
+  PASS  channel M: R2, C2 +, coil, LED anode
+  PASS  channel M: bridge -, C2 -, coil, LED resistor
+  PASS  channel M: bridge AC on common
+  PASS  channel M: bridge AC on the M input
+  PASS  channel L: bridge + to R3
+  PASS  channel L: R3, C3 +, coil, LED anode
+  PASS  channel L: bridge -, C3 -, coil, LED resistor
+  PASS  channel L: bridge AC on common
+  PASS  channel L: bridge AC on the L input
+
+B. Rev C changes
+  PASS  P6 motor power on RL1 common only
+  PASS  RL1 normally open to P13 HIGH
+  PASS  RL1 normally closed to RL2 common
+  PASS  RL2 normally open to P12 MED
+  PASS  RL2 normally closed to RL3 common
+  PASS  RL3 normally open to P11 LOW
+  PASS  RL3 normally closed not used
+  PASS  P6, the two chain links and the three motor leads are six separate nets
+  PASS  W1 ends at the RL4 common
+  PASS  P22 HEAT on the RL4 normally open contact
+  PASS  W1 and HEAT only meet through RL4
+  PASS  RL4 coil supply: cathodes of D13, D14, D15 to R4
+  PASS  D13 anode on the H input
+  PASS  D14 anode on the M input
+  PASS  D15 anode on the L input
+  PASS  RL4 coil +: R4, C4 +, LED
+  PASS  RL4 coil - on common
+  PASS  fuse F1 between the secondary and R
+  PASS  R side of F1
+  PASS  secondary end and R only meet through F1
+  PASS  24 V indicator: R to D16 anode
+  PASS  24 V indicator: D16 cathode to LED, resistor to common
+  PASS  24 V indicator returns to common
+
+C. Behaviour (115 V supply jumpered to MTR PWR)
+  setup                                                      motor leads live   heat out   result
+  as shipped: JP1 on HIGH, JP2 and JP3 on                    HIGH               off        as intended
+  JP1 moved to MED                                           MED                off        as intended
+  JP1 moved to LOW                                           LOW                off        as intended
+  single-speed thermostat on G, JP3 off, no call             none               off        as intended
+  single-speed thermostat on G, JP3 off, G called            HIGH               off        as intended
+  3-speed thermostat, JP1 off, L called                      LOW                off        as intended
+  3-speed thermostat, JP1 off, M called                      MED                off        as intended
+  3-speed thermostat, JP1 off, H called                      HIGH               off        as intended
+  float switch open, H and W1 called                         none               off        as intended
+  JP1 and JP3 both off, nothing wired                        none               off        as intended
+  JP1 left on HIGH and a 3-speed switch calls LOW            HIGH               off        as intended   (rev A: HIGH+LOW)
+  thermostat fault calls H and M together                    HIGH               off        as intended   (rev A: HIGH+MED)
+  thermostat fault calls M and L together                    MED                off        as intended
+  all three inputs called                                    HIGH               off        as intended   (rev A: all three)
+  W1 called with no fan speed called                         none               off        as intended   (rev A: heat on with fan off)
+  W1 called with L called                                    LOW                on         as intended
+  W1 and H called, resettable fuse tripped                   none               off        as intended
+  every combination of H, M, L calls and JP1 positions (32 cases): at most 1 motor lead live
+
+0 failures

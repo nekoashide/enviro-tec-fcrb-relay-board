@@ -1,0 +1,9 @@
+Qty,References,Value / part,Notes
+3,RL3 RL2 RL1,Omron G5LE-14 DC24,"Sealed SPDT, 24 VDC coil 1440 ohm. As fitted on the original (date code 0493W9). Only the normally open contact is used."
+12,D9 D10 D11 D12 D5 D6 D7 D8 D1 D2 D3 D4,1N4004,"DO-41, 10 mm lead pitch. Marking on the original reads as 1N400x."
+3,R3 R2 R1,300R 0.25W 5%,"Carbon film, axial. Read from the colour bands (orange black brown gold); the patent application also says 300 ohm."
+3,C3 C2 C1,33uF 50V,"Radial electrolytic, 2.5 mm pitch. VALUE NOT CONFIRMED: the patent application says ""330"" with no unit, the can on the original looks 5 to 6.3 mm across. Measure an original before ordering."
+1,T1,"Transformer 25 VA, 0-120-208-230-277 V to 24 V, PCB pins",Signal Transformer B-2167B on the original. No public datasheet found. Pin positions on this board are scaled from photos and must be checked against the part you can get.
+22,P1 P2 P7 P3 P8 P4 P9 P5 P10 P22 P21 P18 P15 P16 P17 P20 P19 P6 P14 P13 P12 P11,"PCB quick-connect tab 6.35 x 0.81 mm, two legs on 5.08 mm",AMP-marked on the original. For example TE 62409-1; check the leg pattern against the part you buy.
+4,TS1 TS2 TS3 TS4,"Terminal block 3-pole 5.08 mm, screw",Green screw terminal blocks on the original. Any 3-pole 5.08 mm block fits.
+2,JP2 JP3,Header 2-pin 2.54 mm with shunt,JP2 bridges S1 to C (pull it when a float switch is wired in). JP3 bridges R to G.

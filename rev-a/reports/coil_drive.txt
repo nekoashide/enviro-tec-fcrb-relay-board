@@ -1,0 +1,41 @@
+Coil supply of one relay channel (bridge, 300 ohm, capacitor across a 1440 ohm coil)
+
+1. Steady coil voltage against control voltage. Limit to pull in: 18.0 V (12.5 mA) at 23 C.
+   VAC   mean V   ripple V (33 uF)   mean V (330 uF)   % of 24 V   coil mA   margin over 12.5 mA
+   19.0    16.1    15.4 to 16.8        16.1              67 %     11.2      -10 %
+   21.6    18.5    17.6 to 19.3        18.5              77 %     12.8       +3 %
+   24.0    20.6    19.7 to 21.5        20.7              86 %     14.3      +15 %
+   26.4    22.8    21.8 to 23.8        22.8              95 %     15.8      +27 %
+   29.0    25.1    24.0 to 26.2        25.2             105 %     17.5      +40 %
+
+2. Same with the coil hot (winding resistance up 20 %, about 50 C above 23 C). The current needed to
+   pull in stays 12.5 mA, so the voltage needed rises to 21.6 V.
+   VAC   mean V   coil mA   margin over 12.5 mA
+   21.6    19.4    11.2      -10 %
+   24.0    21.6    12.5       +0 %
+   26.4    23.9    13.8      +11 %
+
+3. Lowest control voltage that still reaches the pull-in limit:
+   coil at 23 C                 21.1 VAC
+   coil hot (+20 % resistance)  24.0 VAC
+   The FCRB manual accepts 19 to 29 VAC as a good reading between P20 and P19.
+
+4. Timing at 24 VAC. On: time for the coil voltage to rise to a level after the input is applied.
+   Off: time to fall to a level after the input is removed. Add up to 10 ms (operate) or 5 ms (release) of armature travel.
+   capacitor 33 uF:
+     rise to 12 V 11 ms, to 14.4 V 13 ms, to 18 V 21 ms
+     fall to 12 V 26 ms, to 7.2 V 50 ms, to 2.4 V 102 ms
+     speed change with both inputs switched at the same instant: the new relay closes 11 to 31 ms later,
+     the old one opens 26 to 107 ms later. Both contacts closed for 0 to 96 ms.
+   capacitor 330 uF:
+     rise to 12 V 95 ms, to 14.4 V 131 ms, to 18 V 238 ms
+     fall to 12 V 258 ms, to 7.2 V 501 ms, to 2.4 V 1023 ms
+     speed change with both inputs switched at the same instant: the new relay closes 95 to 248 ms later,
+     the old one opens 258 to 1028 ms later. Both contacts closed for 10 to 932 ms.
+   (bracket used: pull-in somewhere between 12 V and 18 V, drop-out somewhere between 12 V and 2.4 V)
+
+5. Dissipation at 24 VAC: resistor 0.13 W (current through it is pulsed, 21.2 mA rms), coil 0.30 W.
+
+6. With the capacitor open circuit (dried out) the coil sees unsmoothed full-wave pulses:
+   mean 16.7 V, falling to zero 120 times a second. The mean is below the 18 V pull-in limit, so the relay
+   may fail to pull in, or buzz, with a capacitor that has lost its capacitance.

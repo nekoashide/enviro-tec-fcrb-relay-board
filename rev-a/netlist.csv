@@ -1,0 +1,38 @@
+Net,Class,Trace width mm,Pins,Basis
+BN1,24V,0.8,RL1.A1 D3.1 D4.1 C1.-,patent application US 2009/0243535 FIG. 5
+BN2,24V,0.8,RL2.A1 D7.1 D8.1 C2.-,patent application US 2009/0243535 FIG. 5
+BN3,24V,0.8,RL3.A1 D11.1 D12.1 C3.-,patent application US 2009/0243535 FIG. 5
+BP1,24V,0.8,D1.1 D2.1 R1.1,patent application US 2009/0243535 FIG. 5
+BP2,24V,0.8,D5.1 D6.1 R2.2,patent application US 2009/0243535 FIG. 5
+BP3,24V,0.8,D9.1 D10.1 R3.2,patent application US 2009/0243535 FIG. 5
+C,24V,1.0,D9.2 D12.2 D5.2 D8.2 D1.2 D4.2 P21.1 P21.2 P19.1 P19.2 TS2.1 TS2.2 JP2.2,patent application US 2009/0243535 FIG. 5
+G,24V,1.0,P18.1 P18.2 TS3.3 JP3.2,"Krueger FCRB manual (G is used with JP3 removed; JP3 joins G to R). Not in the patent figure, where this tab sits on R. Medium confidence."
+H,24V,0.8,D2.2 D3.2 P17.1 P17.2 TS4.1,patent application US 2009/0243535 FIG. 5
+HI,line,2.0,RL1.NO P13.1 P13.2,patent application US 2009/0243535 FIG. 5; contact-to-tab copper seen on the solder side of the original
+L,24V,0.8,D10.2 D11.2 P15.1 P15.2 TS4.3,patent application US 2009/0243535 FIG. 5
+LO,line,2.0,RL3.NO P11.1 P11.2,patent application US 2009/0243535 FIG. 5; contact-to-tab copper seen on the solder side of the original
+M,24V,0.8,D6.2 D7.2 P16.1 P16.2 TS4.2,patent application US 2009/0243535 FIG. 5
+MED,line,2.0,RL2.NO P12.1 P12.2,patent application US 2009/0243535 FIG. 5; contact-to-tab copper seen on the solder side of the original
+MP,line,2.0,RL3.COM RL2.COM RL1.COM P6.1 P6.2,patent application US 2009/0243535 FIG. 5; component-side run and via seen on the original
+N,line,2.0,T1.1 P1.1 P1.2 P14.1 P14.2,patent application US 2009/0243535 FIG. 5
+R,24V,1.0,T1.8 P20.1 P20.2 TS1.3 JP3.1,patent application US 2009/0243535 FIG. 5; JP3 from the Krueger FCRB manual
+RP1,24V,0.8,RL1.A2 R1.2 C1.+,patent application US 2009/0243535 FIG. 5
+RP2,24V,0.8,RL2.A2 R2.1 C2.+,patent application US 2009/0243535 FIG. 5
+RP3,24V,0.8,RL3.A2 R3.1 C3.+,patent application US 2009/0243535 FIG. 5
+S1,24V,1.0,T1.11 TS1.1 JP2.1,patent application US 2009/0243535 FIG. 5
+T120,line,2.0,T1.3 P2.1 P2.2 P7.1 P7.2,patent application US 2009/0243535 FIG. 5
+T208,line,2.0,T1.4 P3.1 P3.2 P8.1 P8.2,patent application US 2009/0243535 FIG. 5
+T230,line,2.0,T1.5 P4.1 P4.2 P9.1 P9.2,patent application US 2009/0243535 FIG. 5
+T277,line,2.0,T1.6 P5.1 P5.2 P10.1 P10.2,patent application US 2009/0243535 FIG. 5
+W1,24V,0.8,P22.1 P22.2 TS3.1,patent application US 2009/0243535 FIG. 5
+~RL3.NC,line,,RL3.NC,"normally closed contact, not used"
+~RL2.NC,line,,RL2.NC,"normally closed contact, not used"
+~RL1.NC,line,,RL1.NC,"normally closed contact, not used"
+~T1.2,line,,T1.2,transformer pin with no winding end assumed
+~T1.7,24V,,T1.7,transformer pin with no winding end assumed
+~T1.9,24V,,T1.9,transformer pin with no winding end assumed
+~T1.10,24V,,T1.10,transformer pin with no winding end assumed
+~T1.12,24V,,T1.12,transformer pin with no winding end assumed
+~TS1.2,24V,,TS1.2,"convenience terminal, no copper (manual and patent figure)"
+~TS2.3,24V,,TS2.3,"convenience terminal, no copper (manual and patent figure)"
+~TS3.2,24V,,TS3.2,"convenience terminal, no copper (manual and patent figure)"

@@ -1,0 +1,33 @@
+Speed relays RL1 to RL3 (bridge, 120 ohm, 47 uF)
+   VAC   coil V   ripple V       % of 24 V   margin over the operate limit   resistor W
+   19.0    19.2    18.4 to 20.0     80 %        +14 %                          0.07
+   21.6    22.0    21.1 to 22.9     92 %        +31 %                          0.10
+   24.0    24.6    23.6 to 25.6    102 %        +46 %                          0.12
+   26.4    27.1    26.0 to 28.3    113 %        +62 %                          0.15
+   29.0    29.9    28.7 to 31.2    125 %        +78 %                          0.18
+   coil hot (+20 % resistance):
+   19.0    19.7                                  -2 %
+   21.6    22.6                                 +12 %
+   24.0    25.2                                 +25 %
+   lowest control voltage that reaches the operate limit: 16.7 VAC cold, 19.4 VAC hot
+
+Heat relay RL4 (half wave from H, M or L, 68 ohm, 100 uF)
+   VAC   coil V   ripple V       % of 24 V   margin over the operate limit   resistor W
+   19.0    19.3    18.4 to 20.3     81 %        +15 %                          0.08
+   21.6    22.1    20.9 to 23.2     92 %        +31 %                          0.11
+   24.0    24.6    23.3 to 25.8    102 %        +46 %                          0.13
+   26.4    27.1    25.7 to 28.5    113 %        +61 %                          0.16
+   29.0    29.8    28.3 to 31.3    124 %        +77 %                          0.19
+   coil hot (+20 % resistance):
+   19.0    19.9                                  -1 %
+   21.6    22.7                                 +13 %
+   24.0    25.3                                 +25 %
+   lowest control voltage that reaches the operate limit: 16.6 VAC cold, 19.2 VAC hot
+
+Rev A for comparison (300 ohm, G5LE limit 18 V): 20.6 V on the coil at 24 VAC, operate limit reached at 21.1 VAC cold, 24.0 VAC hot.
+
+Speed relay with its capacitor open circuit: unsmoothed pulses, mean 18.7 V (operate limit 16.8 V).
+The indicator LED across the coil still lights in that state, so a relay that buzzes with its LED on points at the capacitor.
+
+Speed changes: each relay is a changeover contact and the chain runs through the normally closed sides, so two motor
+leads cannot be connected at once whatever the coil timing. A change to a higher speed breaks the lower lead first.

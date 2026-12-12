@@ -1,0 +1,51 @@
+Net,Class,Trace width mm,Pins,Basis
+AP,24V,0.8,D13.2 D14.2 D15.2 R4.1,"rev C: heat relay supply (diode OR of H, M, L)"
+BN1,24V,0.8,RL1.A1 D3.1 D4.1 C1.- R5.1,as rev A (original circuit)
+BN2,24V,0.8,RL2.A1 D7.1 D8.1 C2.- R6.1,as rev A (original circuit)
+BN3,24V,0.8,RL3.A1 D11.1 D12.1 C3.- R7.1,as rev A (original circuit)
+BP1,24V,0.8,D1.1 D2.1 R1.1,as rev A (original circuit)
+BP2,24V,0.8,D5.1 D6.1 R2.1,as rev A (original circuit)
+BP3,24V,0.8,D9.1 D10.1 R3.1,as rev A (original circuit)
+C,24V,1.0,D1.2 D4.2 D5.2 D8.2 D9.2 D12.2 RL4.A1 C4.- R9.1 R8.1 P21.1 P21.2 P19.1 P19.2 TS2.1 TS2.2 JP2.2,as rev A (original circuit)
+G,24V,1.0,P18.1 P18.2 TS3.3 JP3.2,as rev A (original circuit)
+H,24V,0.8,D2.2 D3.2 D13.1 P17.1 P17.2 TS4.1,as rev A (original circuit)
+HEAT,24V,1.0,RL4.24 RL4.14 P22.1 P22.2,"rev C: heat tab P22, now behind the RL4 contact"
+HI,line,2.0,RL1.14 RL1.24 P13.1 P13.2,as rev A (original circuit)
+L,24V,0.8,D10.2 D11.2 D15.1 P15.1 P15.2 TS4.3,as rev A (original circuit)
+LD1K,24V,0.8,R5.2 LD1.K,rev C: indicator LED node
+LD2K,24V,0.8,R6.2 LD2.K,rev C: indicator LED node
+LD3K,24V,0.8,R7.2 LD3.K,rev C: indicator LED node
+LD4K,24V,0.8,R8.2 LD4.K,rev C: indicator LED node
+LD5K,24V,0.8,R9.2 LD5.K,rev C: indicator LED node
+LO,line,2.0,RL3.14 RL3.24 P11.1 P11.2,as rev A (original circuit)
+M,24V,0.8,D6.2 D7.2 D14.1 P16.1 P16.2 TS4.2,as rev A (original circuit)
+MED,line,2.0,RL2.14 RL2.24 P12.1 P12.2,as rev A (original circuit)
+MP,line,2.0,RL1.11 RL1.21 P6.1 P6.2,"as rev A, but lands on RL1 common only"
+N,line,2.0,T1.1 P1.1 P1.2 P14.1 P14.2,as rev A (original circuit)
+N12,line,2.0,RL1.12 RL1.22 RL2.11 RL2.21,rev C: RL1 normally closed contact to RL2 common (interlock chain)
+N23,line,2.0,RL2.12 RL2.22 RL3.11 RL3.21,rev C: RL2 normally closed contact to RL3 common (interlock chain)
+PWA,24V,0.8,D16.2 LD4.A,rev C: 24 V indicator
+R,24V,1.0,F1.2 D16.1 P20.1 P20.2 TS1.3 JP3.1,as rev A (original circuit)
+RP1,24V,0.8,RL1.A2 R1.2 C1.+ LD1.A,as rev A (original circuit)
+RP2,24V,0.8,RL2.A2 R2.2 C2.+ LD2.A,as rev A (original circuit)
+RP3,24V,0.8,RL3.A2 R3.2 C3.+ LD3.A,as rev A (original circuit)
+RP4,24V,0.8,RL4.A2 R4.2 C4.+ LD5.A,rev C: heat relay coil
+RT,24V,1.0,F1.1 T1.8,rev C: transformer side of the resettable fuse
+S1,24V,1.0,T1.11 TS1.1 JP2.1,as rev A (original circuit)
+T120,line,2.0,T1.3 P2.1 P2.2 P7.1 P7.2,as rev A (original circuit)
+T208,line,2.0,T1.4 P3.1 P3.2 P8.1 P8.2,as rev A (original circuit)
+T230,line,2.0,T1.5 P4.1 P4.2 P9.1 P9.2,as rev A (original circuit)
+T277,line,2.0,T1.6 P5.1 P5.2 P10.1 P10.2,as rev A (original circuit)
+W1,24V,1.0,RL4.21 RL4.11 TS3.1,as rev A up to the RL4 contact
+~RL3.12,line,,RL3.12,"normally closed contact, not used"
+~RL3.22,line,,RL3.22,"normally closed contact, not used"
+~RL4.22,24V,,RL4.22,"normally closed contact, not used"
+~RL4.12,24V,,RL4.12,"normally closed contact, not used"
+~T1.2,line,,T1.2,transformer pin with no winding end assumed
+~T1.7,24V,,T1.7,transformer pin with no winding end assumed
+~T1.9,24V,,T1.9,transformer pin with no winding end assumed
+~T1.10,24V,,T1.10,transformer pin with no winding end assumed
+~T1.12,24V,,T1.12,transformer pin with no winding end assumed
+~TS1.2,24V,,TS1.2,"convenience terminal, no copper"
+~TS2.3,24V,,TS2.3,"convenience terminal, no copper"
+~TS3.2,24V,,TS3.2,"convenience terminal, no copper"

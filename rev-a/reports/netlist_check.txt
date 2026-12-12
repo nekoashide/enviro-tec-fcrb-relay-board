@@ -1,0 +1,65 @@
+A. Against patent application US 2009/0243535 FIG. 5
+  PASS  neutral: P1, P14 (motor NEUT) and the 0 V end of the primary
+  PASS  115 V pair P2/P7 on the 120 V tap
+  PASS  208 V pair P3/P8 on the 208 V tap
+  PASS  230 V pair P4/P9 on the 230 V tap
+  PASS  277 V pair P5/P10 on the 277 V tap
+  PASS  the four taps, neutral and motor power are six separate nets
+  PASS  motor power P6 on the common contact of all three relays
+  PASS  RL1 contact to P13 HIGH
+  PASS  RL2 contact to P12 MED
+  PASS  RL3 contact to P11 LOW
+  PASS  RL1 normally closed contact not used (no interlock between relays in the figure)
+  PASS  RL2 normally closed contact not used (no interlock between relays in the figure)
+  PASS  RL3 normally closed contact not used (no interlock between relays in the figure)
+  PASS  secondary end 1 is R: strip R and 24 VAC tab P20
+  PASS  secondary end 2 is S1: strip S1 and one side of JP2
+  PASS  common: other side of JP2, strip C and C, P19 COM, P21 COM
+  PASS  S1 and C only meet through JP2; R is separate
+  PASS  W1 to P22 HEAT
+  PASS  S2 is a convenience terminal with no copper
+  PASS  Y1 is a convenience terminal with no copper
+  PASS  Y2 is a convenience terminal with no copper
+  PASS  strip H in parallel with tab P17
+  PASS  strip M in parallel with tab P16
+  PASS  strip L in parallel with tab P15
+  PASS  channel H: bridge + (cathodes of D1, D2) to one end of R1
+  PASS  channel H: other end of R1, C1 + and one coil pin of RL1
+  PASS  channel H: bridge - (anodes of D3, D4), C1 - and the other coil pin
+  PASS  channel H: D1 anode and D4 cathode on common
+  PASS  channel H: D2 anode and D3 cathode on the H input
+  PASS  channel M: bridge + (cathodes of D5, D6) to one end of R2
+  PASS  channel M: other end of R2, C2 + and one coil pin of RL2
+  PASS  channel M: bridge - (anodes of D7, D8), C2 - and the other coil pin
+  PASS  channel M: D5 anode and D8 cathode on common
+  PASS  channel M: D6 anode and D7 cathode on the M input
+  PASS  channel L: bridge + (cathodes of D9, D10) to one end of R3
+  PASS  channel L: other end of R3, C3 + and one coil pin of RL3
+  PASS  channel L: bridge - (anodes of D11, D12), C3 - and the other coil pin
+  PASS  channel L: D9 anode and D12 cathode on common
+  PASS  channel L: D10 anode and D11 cathode on the L input
+
+B. Against the Krueger FCRB manual (not in the patent figure)
+  PASS  G and the speed-select tab P18 on one net
+  PASS  JP3 joins that net to R
+  PASS  with JP3 off, G/P18 is separate from R
+
+C. What the original circuit does (115 V supply jumpered to MTR PWR)
+  setup                                                          motor leads live     heat out   result
+  as shipped: JP1 on HIGH, JP2 and JP3 on                        HIGH                 off        as expected
+  JP1 moved to MED                                               MED                  off        as expected
+  JP1 moved to LOW                                               LOW                  off        as expected
+  single-speed thermostat on G, JP3 off, no call                 none                 off        as expected
+  single-speed thermostat on G, JP3 off, G called                HIGH                 off        as expected
+  3-speed thermostat, JP1 off, L called                          LOW                  off        as expected
+  3-speed thermostat, JP1 off, M called                          MED                  off        as expected
+  3-speed thermostat, JP1 off, H called                          HIGH                 off        as expected
+  float switch in place of JP2, switch closed, H called          HIGH                 off        as expected
+  float switch open (condensate high), H and W1 called           none                 off        as expected
+  JP1 and JP3 both off, nothing wired to G or the speed tabs     none                 off        as expected
+  WEAK: JP1 left on HIGH and a 3-speed switch calls LOW          HIGH+LOW             off        as expected  <- two motor taps live
+  WEAK: thermostat fault calls H and M together                  HIGH+MED             off        as expected  <- two motor taps live
+  WEAK: all three inputs called                                  HIGH+MED+LOW         off        as expected  <- three motor taps live
+  WEAK: W1 called with no fan speed called                       none                 on         as expected  <- heat output on, fan off
+
+0 failures

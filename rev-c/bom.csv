@@ -1,0 +1,17 @@
+Qty,References,Value / part,Notes
+4,RL1 RL2 RL3 RL4,TE Schrack RTD14024,"RT1, 1 changeover, 16 A, wash tight, 24 VDC coil 1440 ohm 400 mW. Datasheet: 250 VAC rated, 400 VAC maximum switching, UL 20 A 250 VAC on NO and NC, 1 hp 240 VAC on NO. Pad pattern taken from the RT2 drawing with both pin columns joined, so the two-pole RTE24024 (8 A per pole) also fits. Check the RT1 pins against the pattern before ordering."
+16,D1 D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 D12 D13 D14 D15 D16,1N4004,"DO-41, 10 mm lead pitch."
+3,R1 R2 R3,120R 0.6W 1%,"Metal film, small body (Vishay MRS25 size), 10 mm pitch. Runs at 0.12 to 0.18 W."
+3,C1 C2 C3,47uF 63V 105C,"Radial electrolytic 8 mm, 3.5 mm pitch, 105 C long-life type."
+4,R5 R6 R7 R9,10k 0.25W,"LED series resistors, stand on end (5 mm pitch)."
+3,LD1 LD2 LD3,LED red 3 mm 2 mA,Low-current LED across each speed relay coil.
+1,R4,68R 0.6W 1%,"Metal film, 10 mm pitch. Heat relay coil supply."
+1,C4,100uF 63V 105C,"Radial electrolytic 8 mm, 3.5 mm pitch, 105 C long-life type."
+1,LD5,LED yellow 3 mm 2 mA,"Lit while the heat relay is energised, that is while a fan speed is called."
+1,F1,"PTC resettable fuse 1.35 A hold, 60 V or more, radial 5.1 mm",For example Littelfuse RXEF135 (72 V). In series with the 24 V secondary. Check lead spacing against the part.
+1,R8,4k7 0.25W,"24 V indicator series resistor, stands on end."
+1,LD4,LED green 3 mm 2 mA,Lit when 24 V is present after the resettable fuse and the float switch / JP2.
+1,T1,"Transformer 30 VA class 2 with thermal protection, 0-120-208-240-277 V to 24 V, PCB pins",Footprint is the rev A estimate. The successor board uses Hartland 02-256-2243 with the same pin numbering. Fit the footprint to the part you can get.
+22,P1 P2 P7 P3 P8 P4 P9 P5 P10 P22 P21 P18 P15 P16 P17 P20 P19 P6 P14 P13 P12 P11,"PCB quick-connect tab 6.35 x 0.81 mm, two legs on 5.08 mm",Same positions and names as the original. For example TE 62409-1; check the leg pattern.
+4,TS1 TS2 TS3 TS4,"Terminal block 3-pole 5.08 mm, screw",Any 3-pole 5.08 mm block.
+2,JP2 JP3,Header 2-pin 2.54 mm with shunt,JP2 bridges S1 to C (pull it when a float switch is wired in). JP3 bridges R to G.

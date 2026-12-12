@@ -1,0 +1,9 @@
+minimum spacings found:
+   LV-LV (0.62, 'H', 'W1', 'F')
+   HV-LV (3.35, 'MED', 'R', 'B')
+   across-contact (2.0, 'LO', 'MED', 'B')
+   HV-HV (4.064, 'T230', 'T277', 'B')
+   unused-T1-pin (2.296, 'N', '~T1.2', 'B')
+   hole (2.8, '56.0,21.5', 'B')
+   drill-drill (1.54,)
+0 DRC errors

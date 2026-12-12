@@ -1,0 +1,249 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#dedcd7;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const S = await (await fetch('scene.json')).json();
+const view = new URLSearchParams(location.search).get('view') || 'hero';
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe3e1dc);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture; scene.environmentIntensity = 0.5;
+
+const X = x => x - S.W / 2, Z = y => y - S.H / 2;
+const V = (x, Y, y) => new THREE.Vector3(X(x), Y, Z(y));
+function add(m, cast = true) { m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; }
+function ctex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const FONT = 'Arial, "Liberation Sans", "DejaVu Sans", sans-serif';
+
+// ---------------------------------------------------------------- board
+const tex = await new THREE.TextureLoader().loadAsync('board_top.png');
+tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+{
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(S.W, 0); sh.lineTo(S.W, S.H); sh.lineTo(0, S.H); sh.closePath();
+  for (const [hx, hy, d] of S.holes) { const p = new THREE.Path(); p.absarc(hx, hy, d / 2, 0, Math.PI * 2, true); sh.holes.push(p); }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 1.6, bevelEnabled: false, curveSegments: 40 });
+  const pos = g.attributes.position, uv = g.attributes.uv, [vx, vy, vw, vh] = S.vb;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - vx) / vw, 1 - (pos.getY(i) - vy) / vh);
+  g.rotateX(Math.PI / 2); g.translate(-S.W / 2, 0, -S.H / 2);
+  const top = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.42, metalness: 0.0, clearcoat: 0.55, clearcoatRoughness: 0.3 });
+  const edge = new THREE.MeshStandardMaterial({ color: 0x8c9460, roughness: 0.75 });
+  add(new THREE.Mesh(g, [top, edge]));
+}
+// surface under the board
+{
+  const g = new THREE.PlaneGeometry(3000, 3000); g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xe9e7e2, roughness: 0.96 })); m.position.y = -3.5; m.receiveShadow = true; scene.add(m);
+}
+const tin = new THREE.MeshStandardMaterial({ color: 0xcfd2d4, metalness: 1.0, roughness: 0.32 });
+const steel = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 1.0, roughness: 0.38 });
+const dark = new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.8 });
+
+// ---------------------------------------------------------------- relays
+const relayCover = new THREE.MeshPhysicalMaterial({ color: 0xd3d6d8, roughness: 0.48, clearcoat: 0.15 });
+const relayBase = new THREE.MeshStandardMaterial({ color: 0x34373c, roughness: 0.6 });
+const relayLabel = ctex(1160, 508, (g, w, h) => {
+  g.clearRect(0, 0, w, h); g.fillStyle = '#2b2e33';
+  g.font = `bold 118px ${FONT}`; g.fillText('RTD14024', 300, 190);
+  g.font = `76px ${FONT}`; g.fillText('24 VDC', 300, 300); g.fillText('16 A  250 V~', 300, 400);
+  g.strokeStyle = '#2b2e33'; g.lineWidth = 8;
+  g.strokeRect(70, 150, 150, 80); g.beginPath(); g.moveTo(40, 190); g.lineTo(70, 190); g.moveTo(220, 190); g.lineTo(250, 190); g.stroke();
+  g.beginPath(); g.moveTo(60, 345); g.lineTo(130, 345); g.lineTo(190, 311); g.moveTo(200, 345); g.lineTo(250, 345); g.stroke();
+  g.font = `44px ${FONT}`; g.fillText('1 CO', 900, 190);
+});
+function relay(c) {
+  const [x0, y0, x1, y1] = c.rect, w = x1 - x0, d = y1 - y0, h = 15.7, cx = X((x0 + x1) / 2), cz = Z((y0 + y1) / 2);
+  const b = add(new THREE.Mesh(new THREE.BoxGeometry(w - 0.2, 1.6, d - 0.2), relayBase)); b.position.set(cx, 1.0, cz);
+  const m = add(new THREE.Mesh(new RoundedBoxGeometry(w, h - 1.4, d, 5, 0.7), relayCover)); m.position.set(cx, 1.6 + (h - 1.4) / 2, cz);
+  const L = Math.max(w, d) - 3;
+  const l = new THREE.Mesh(new THREE.PlaneGeometry(L, L * 508 / 1160), new THREE.MeshStandardMaterial({ map: relayLabel, transparent: true, roughness: 0.7 }));
+  l.rotation.x = -Math.PI / 2; if (d > w) l.rotation.z = -Math.PI / 2; l.position.set(cx, h + 0.22, cz); l.receiveShadow = true; scene.add(l);
+}
+
+// ---------------------------------------------------------------- electrolytic capacitors
+const capTop = ctex(256, 256, (g, w, h) => {
+  const gr = g.createRadialGradient(100, 90, 10, 128, 128, 128); gr.addColorStop(0, '#f1f2f3'); gr.addColorStop(1, '#b4b7ba');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(70,72,76,.75)'; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(128, 30); g.lineTo(128, 226); g.moveTo(42, 78); g.lineTo(128, 128); g.lineTo(214, 78); g.stroke();
+});
+function capSleeve(l1, l2) {
+  return ctex(1024, 320, (g, w, h) => {
+    g.fillStyle = '#15171d'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#b9a467'; g.fillRect(0.25 * w - 80, 0, 160, h);            // negative stripe, faces the - lead
+    g.fillStyle = '#15171d'; for (let y = 50; y < h; y += 90) g.fillRect(0.25 * w - 36, y, 72, 16);
+    g.fillStyle = '#c9b475'; g.textAlign = 'center';
+    for (const u of [0.93, 0.56]) { g.font = `bold 62px ${FONT}`; g.fillText(l1, u * w, 130); g.font = `46px ${FONT}`; g.fillText(l2, u * w, 200); g.fillText('105°C', u * w, 262); }
+  });
+}
+const sleeves = { small: capSleeve('47µF', '63V'), big: capSleeve('100µF', '63V') };
+function ecap(c) {
+  const [cx, cy, r] = c.circle, big = c.value.startsWith('100'), h = 11.5;
+  const side = new THREE.MeshPhysicalMaterial({ map: big ? sleeves.big : sleeves.small, roughness: 0.35, clearcoat: 0.4 });
+  const cap = new THREE.MeshStandardMaterial({ color: 0x15171d, roughness: 0.4 });
+  const m = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 72), [side, cap, cap])); m.position.set(X(cx), h / 2 + 0.5, Z(cy));
+  const t = add(new THREE.Mesh(new THREE.CylinderGeometry(r - 0.75, r - 0.75, 0.06, 64), [steel, new THREE.MeshStandardMaterial({ map: capTop, metalness: 0.9, roughness: 0.35 }), steel]), false);
+  t.position.set(X(cx), h + 0.5 + 0.03, Z(cy));
+}
+
+// ---------------------------------------------------------------- axial parts
+function lead(px, bx, y, yc) {
+  const s = Math.sign(bx - px), rb = 1.0, p = new THREE.CurvePath();
+  p.add(new THREE.LineCurve3(V(px, -3.4, y), V(px, yc - rb, y)));
+  p.add(new THREE.QuadraticBezierCurve3(V(px, yc - rb, y), V(px, yc, y), V(px + s * rb, yc, y)));
+  p.add(new THREE.LineCurve3(V(px + s * rb, yc, y), V(bx, yc, y)));
+  add(new THREE.Mesh(new THREE.TubeGeometry(p, 40, 0.33, 12), tin));
+}
+const BAND = { black: '#16130f', brown: '#6b3a1c', red: '#c1272d', orange: '#e8751a', yellow: '#e2c21f', blue: '#2a4fb0', violet: '#7a3fa0', grey: '#8a8d90', gold: '#b8923a', white: '#ecebe6' };
+function resTex(body, bands) {
+  return ctex(64, 512, (g, w, h) => {
+    g.fillStyle = body; g.fillRect(0, 0, w, h);
+    bands.forEach(([col, v]) => { g.fillStyle = BAND[col]; g.fillRect(0, h * (1 - v) - 11, w, 22); });
+  });
+}
+const RES = {
+  '120R 0.6W 1%': { tex: resTex('#77aac6', [['brown', .80], ['red', .69], ['black', .58], ['black', .47], ['brown', .26]]), len: 6.3, dia: 2.4 },
+  '68R 0.6W 1%': { tex: resTex('#77aac6', [['blue', .80], ['grey', .69], ['black', .58], ['gold', .47], ['brown', .26]]), len: 6.3, dia: 2.4 },
+  '10k 0.25W': { tex: resTex('#77aac6', [['brown', .80], ['black', .69], ['black', .58], ['red', .47], ['brown', .26]]), len: 6.0, dia: 2.2 },
+  '4k7 0.25W': { tex: resTex('#77aac6', [['yellow', .80], ['violet', .69], ['black', .58], ['brown', .47], ['brown', .26]]), len: 6.0, dia: 2.2 },
+};
+function diodeTex(left) {
+  return ctex(64, 512, (g, w, h) => { g.fillStyle = '#121315'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9ccd0'; const v = left ? 0.86 : 0.14; g.fillRect(0, h * (1 - v) - 26, w, 52); });
+}
+const DT = { l: diodeTex(true), r: diodeTex(false) };
+function axial(c) {
+  const [xl, xr, y] = c.axial, xm = (xl + xr) / 2;
+  let len, dia, mesh;
+  if (c.kind === 'diode') {
+    len = 5.2; dia = 2.7; const m = new THREE.MeshPhysicalMaterial({ map: DT[c.band], roughness: 0.3, clearcoat: 0.5 }), e = new THREE.MeshStandardMaterial({ color: 0x121315, roughness: 0.4 });
+    mesh = new THREE.Mesh(new THREE.CylinderGeometry(dia / 2, dia / 2, len, 40), [m, e, e]);
+  } else {
+    const r = RES[c.value]; len = r.len; dia = r.dia;
+    mesh = new THREE.Mesh(new THREE.CapsuleGeometry(dia / 2, len - dia * 0.7, 10, 40), new THREE.MeshPhysicalMaterial({ map: r.tex, roughness: 0.32, clearcoat: 0.6 }));
+  }
+  const yc = dia / 2 + 0.7; mesh.rotation.z = Math.PI / 2; mesh.position.set(X(xm), yc, Z(y)); add(mesh);
+  lead(xl, xm - len / 2 + 0.3, y, yc); lead(xr, xm + len / 2 - 0.3, y, yc);
+}
+
+// ---------------------------------------------------------------- stand-up resistor, LED, PTC, jumper, tab, transformer
+function resv(c) {
+  const [x0, y0, x1, y1] = c.line, r = RES[c.value], yb = 1.4;
+  const m = add(new THREE.Mesh(new THREE.CapsuleGeometry(r.dia / 2, r.len - r.dia * 0.7, 10, 32), new THREE.MeshPhysicalMaterial({ map: r.tex, roughness: 0.32, clearcoat: 0.6 })));
+  m.position.set(X(x0), yb + r.len / 2, Z(y0));
+  const top = yb + r.len + 1.6, p = new THREE.CurvePath();
+  p.add(new THREE.LineCurve3(V(x0, -3.2, y0), V(x0, top - 1.2, y0)));
+  p.add(new THREE.QuadraticBezierCurve3(V(x0, top - 1.2, y0), V(x0, top, y0), V(x0, top, y0 + 1.2)));
+  p.add(new THREE.LineCurve3(V(x0, top, y0 + 1.2), V(x1, top, y1 - 1.2)));
+  p.add(new THREE.QuadraticBezierCurve3(V(x1, top, y1 - 1.2), V(x1, top, y1), V(x1, top - 1.2, y1)));
+  p.add(new THREE.LineCurve3(V(x1, top - 1.2, y1), V(x1, -3.2, y1)));
+  add(new THREE.Mesh(new THREE.TubeGeometry(p, 60, 0.3, 10), tin));
+}
+const LEDC = { red: 0xff2a1a, green: 0x22e04a, yellow: 0xffc21a };
+function led(c) {
+  const [cx, cy] = c.circle, col = LEDC[c.value.split(' ')[1]] || 0xff2a1a;
+  const mat = new THREE.MeshPhysicalMaterial({ color: col, emissive: col, emissiveIntensity: 0.55, roughness: 0.15, transmission: 0.25, clearcoat: 0.8 });
+  const b = add(new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 3.4, 32), mat)); b.position.set(X(cx), 1.2 + 1.7, Z(cy));
+  const d = add(new THREE.Mesh(new THREE.SphereGeometry(1.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat)); d.position.set(X(cx), 1.2 + 3.4, Z(cy));
+  const f = add(new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.9, 32), mat)); f.position.set(X(cx), 1.2 + 0.45, Z(cy));
+  for (const p of S.pads.filter(p => p.ref === c.ref)) { const l = add(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 4.6, 8), tin)); l.position.set(X(p.x), -1.0, Z(p.y)); }
+}
+function ptc(c) {
+  const ps = S.pads.filter(p => p.ref === c.ref), cx = (ps[0].x + ps[1].x) / 2, cy = (ps[0].y + ps[1].y) / 2;
+  const m = add(new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 3.0, 48), new THREE.MeshPhysicalMaterial({ color: 0xd6a31c, roughness: 0.45, clearcoat: 0.3 })));
+  m.rotation.z = Math.PI / 2; m.position.set(X(cx), 3.0 + 4.6, Z(cy));
+  for (const p of ps) { const l = add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 9, 8), tin)); l.position.set(X(p.x), 1.0, Z(p.y)); }
+}
+function jumper(c) {
+  const ps = S.pads.filter(p => p.ref === c.ref), cx = (ps[0].x + ps[1].x) / 2, cy = ps[0].y;
+  const base = add(new THREE.Mesh(new THREE.BoxGeometry(5.08, 2.5, 2.5), dark)); base.position.set(X(cx), 1.3, Z(cy));
+  for (const p of ps) { const pin = add(new THREE.Mesh(new THREE.BoxGeometry(0.64, 11, 0.64), new THREE.MeshStandardMaterial({ color: 0xd9b76a, metalness: 1, roughness: 0.3 }))); pin.position.set(X(p.x), 3.0, Z(p.y)); }
+  const sh = add(new THREE.Mesh(new RoundedBoxGeometry(5.0, 6.0, 2.5, 3, 0.3), new THREE.MeshStandardMaterial({ color: 0x1a1b1e, roughness: 0.45 }))); sh.position.set(X(cx), 2.6 + 3.2, Z(cy));
+}
+function qtab(c) {
+  const ps = S.pads.filter(p => p.ref === c.ref), cx = (ps[0].x + ps[1].x) / 2, cy = (ps[0].y + ps[1].y) / 2, alongX = Math.abs(ps[0].y - ps[1].y) < 0.1;
+  const blade = add(new THREE.Mesh(new THREE.BoxGeometry(alongX ? 6.35 : 0.81, 8.0, alongX ? 0.81 : 6.35), tin)); blade.position.set(X(cx), 0.6 + 4.0, Z(cy));
+  const foot = add(new THREE.Mesh(new THREE.BoxGeometry(alongX ? 7.4 : 0.81, 1.2, alongX ? 0.81 : 7.4), tin)); foot.position.set(X(cx), 0.6, Z(cy));
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.9, 20), dark); hole.rotation.x = alongX ? Math.PI / 2 : 0; hole.rotation.z = alongX ? 0 : Math.PI / 2; hole.position.set(X(cx), 5.6, Z(cy)); scene.add(hole);
+}
+function xfmr(c) {
+  const [x0, y0, x1, y1] = c.rect, cx = X((x0 + x1) / 2), cz = Z((y0 + y1) / 2), w = x1 - x0, d = y1 - y0;
+  const core = new THREE.MeshStandardMaterial({ color: 0xb5ae9e, metalness: 0.35, roughness: 0.6, map: ctex(64, 256, (g, ww, hh) => { g.fillStyle = '#6a655a'; g.fillRect(0, 0, ww, hh); g.fillStyle = '#56524a'; for (let y = 0; y < hh; y += 6) g.fillRect(0, y, ww, 2); }) });
+  const m = add(new THREE.Mesh(new THREE.BoxGeometry(w, 21, d), core)); m.position.set(cx, 3.0 + 10.5, cz);
+  const tape = new THREE.MeshPhysicalMaterial({ color: 0xd8c452, roughness: 0.5, clearcoat: 0.35 });
+  const coil = add(new THREE.Mesh(new RoundedBoxGeometry(w - 18, 29, d - 24, 5, 3.0), tape)); coil.position.set(cx, 1.5 + 14.5, cz);
+  const bob = add(new THREE.Mesh(new THREE.BoxGeometry(w - 14, 3.0, d + 3.0), new THREE.MeshStandardMaterial({ color: 0xe6dcc2, roughness: 0.7 }))); bob.position.set(cx, 1.5, cz);
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(26, 15), new THREE.MeshStandardMaterial({ roughness: 0.6, map: ctex(780, 450, (g, ww, hh) => {
+    g.fillStyle = '#f4f3ee'; g.fillRect(0, 0, ww, hh); g.fillStyle = '#1c1d20'; g.textAlign = 'center';
+    g.font = `bold 78px ${FONT}`; g.fillText('30 VA  CLASS 2', ww / 2, 110); g.font = `58px ${FONT}`; g.fillText('PRI 0-120-208-240-277 V', ww / 2, 210);
+    g.fillText('SEC 24 V  50/60 Hz', ww / 2, 295); g.fillText('THERMALLY PROTECTED', ww / 2, 380); }) }));
+  lab.rotation.x = -Math.PI / 2; lab.position.set(cx, 30.6, cz); scene.add(lab);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const hsc = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.2, 24), dark); hsc.position.set(cx + sx * (w / 2 - 4.5), 24.1, cz + sz * (d / 2 - 4.5)); scene.add(hsc); }
+}
+
+// ---------------------------------------------------------------- screw terminal blocks (Phoenix PT style)
+const tbGreen = new THREE.MeshPhysicalMaterial({ color: 0x1a6e36, roughness: 0.5, clearcoat: 0.15 });
+function tblock(c, facing) {
+  const [x0, y0, x1, y1] = c.rect, ps = S.pads.filter(p => p.ref === c.ref), n = Math.round((x1 - x0) / 5), w = n * 5, depth = 8.4, h = 10.2;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const pr = new THREE.Shape(); pr.moveTo(0, 0); pr.lineTo(depth, 0); pr.lineTo(depth, 6.4); pr.lineTo(depth - 2.0, h); pr.lineTo(0, h); pr.closePath();
+  const g = new THREE.ExtrudeGeometry(pr, { depth: w, bevelEnabled: true, bevelSize: 0.15, bevelThickness: 0.15, bevelSegments: 2 });
+  g.translate(-depth / 2, 0, -w / 2); g.rotateY(facing > 0 ? -Math.PI / 2 : Math.PI / 2);
+  const m = add(new THREE.Mesh(g, tbGreen)); m.position.set(X(cx), 0.05, Z(cy));
+  for (let i = 0; i < n; i++) {
+    const px = x0 + (x1 - x0 - w) / 2 + 2.5 + 5 * i, zc = Z(cy) - facing * 1.3;
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.85, 0.04, 32), dark); well.position.set(X(px), h + 0.08, zc); scene.add(well);
+    const sc = add(new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.3, 32), steel), false); sc.position.set(X(px), h + 0.12, zc);
+    const sl = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.06, 0.42), dark); sl.position.set(X(px), h + 0.27, zc); sl.rotation.y = 0.5 + i * 1.3; scene.add(sl);
+    const op = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.6), dark); op.position.set(X(px), 3.0, Z(cy) + facing * (depth / 2 + 0.17)); if (facing < 0) op.rotation.y = Math.PI; scene.add(op);
+    const cl = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.0), steel); cl.position.set(X(px), 1.75, Z(cy) + facing * (depth / 2 + 0.18)); if (facing < 0) cl.rotation.y = Math.PI; scene.add(cl);
+    if (i < n - 1) { const rib = new THREE.Mesh(new THREE.BoxGeometry(0.12, h - 0.4, depth - 2.2), new THREE.MeshStandardMaterial({ color: 0x14522a, roughness: 0.6 })); rib.position.set(X(px + 2.5), h / 2 + 0.25, Z(cy) - facing * 1.0); scene.add(rib); }
+  }
+}
+
+// ---------------------------------------------------------------- 3.96 mm friction-lock headers
+const nylon = new THREE.MeshPhysicalMaterial({ color: 0xefeadc, roughness: 0.55, transmission: 0.0, clearcoat: 0.1 });
+function header(c, npos, alongX, wallSign) {
+  const ps = S.pads.filter(p => p.ref === c.ref), first = ps.find(p => p.pin === '1'), len = npos * 3.96, bw = 5.8, bh = 3.2, wh = 9.6;
+  const cl = (alongX ? first.x : first.y) + (npos - 1) * 3.96 / 2, fx = alongX ? first.y : first.x;
+  const mk = (l, hgt, wdt, off, yb) => { const m = add(new THREE.Mesh(new RoundedBoxGeometry(alongX ? l : wdt, hgt, alongX ? wdt : l, 3, 0.25), nylon)); m.position.set(alongX ? X(cl) : X(fx + off), yb + hgt / 2, alongX ? Z(fx + off) : Z(cl)); return m; };
+  mk(len, bh, bw, wallSign * 0.9, 0.05); mk(len, wh, 1.5, wallSign * (bw / 2 + 0.9 - 0.75), 0.05);
+  for (const p of ps) { const pin = add(new THREE.Mesh(new THREE.BoxGeometry(1.14, 14, 1.14), tin)); pin.position.set(X(p.x), 4.2, Z(p.y)); }
+}
+
+for (const c of S.comps) {
+  if (c.kind === 'relay') relay(c); else if (c.kind === 'ecap') ecap(c); else if (c.kind === 'res' || c.kind === 'diode') axial(c);
+  else if (c.kind === 'resv') resv(c); else if (c.kind === 'led') led(c); else if (c.kind === 'box') ptc(c); else if (c.kind === 'jumper') jumper(c);
+  else if (c.kind === 'tab') qtab(c); else if (c.kind === 'xfmr') xfmr(c); else if (c.kind === 'conn') tblock(c, -1);
+}
+
+// ---------------------------------------------------------------- light and camera
+const key = new THREE.DirectionalLight(0xfff3e2, 2.9); key.position.set(-170, 320, 150); key.castShadow = true;
+key.shadow.mapSize.set(4096, 4096); const sc = key.shadow.camera; sc.left = -160; sc.right = 160; sc.top = 160; sc.bottom = -160; sc.near = 50; sc.far = 700;
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.35; key.shadow.radius = 5; scene.add(key);
+const fill = new THREE.DirectionalLight(0xdbe6ff, 0.75); fill.position.set(200, 140, 160); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b2a6, 0.35));
+
+const VIEWS = {
+  hero: { pos: [150, 175, 215], tgt: [4, 4, 4], fov: 30 },
+  low: { pos: [205, 95, 150], tgt: [8, 6, 6], fov: 30 },
+  top: { pos: [0, 400, 30], tgt: [0, 0, 0], fov: 26 },
+  back: { pos: [185, 150, -170], tgt: [22, 4, -8], fov: 26 },
+};
+const v = VIEWS[view], cam = new THREE.PerspectiveCamera(v.fov, innerWidth / innerHeight, 5, 3000);
+cam.position.set(...v.pos); cam.lookAt(...v.tgt);
+renderer.render(scene, cam);
+window.__done = true;
+</script></body></html>
